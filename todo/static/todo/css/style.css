@@ -1,0 +1,29 @@
+body{
+    background:#f5f7fa;
+}
+
+.card{
+    border:none;
+    border-radius:15px;
+}
+
+.card-header{
+    border-radius:15px 15px 0 0 !important;
+}
+
+.table{
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.btn{
+    border-radius:8px;
+}
+
+.navbar-brand{
+    font-size:22px;
+}
+
+footer{
+    margin-top:100px;
+}

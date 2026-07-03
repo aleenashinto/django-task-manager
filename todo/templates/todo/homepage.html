@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo Manager</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#20263B;
+    --ink-soft:#4A5170;
+    --paper:#EEF0E8;
+    --paper-deep:#E2E5D9;
+    --line:#C6CBBB;
+    --navy:#1B2340;
+    --teal:#2FA88A;
+    --amber:#F2B807;
+    --card:#F7F8F2;
+    --radius:4px;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .wrap{ max-width:1140px; margin:0 auto; padding:0 28px; }
+
+  /* ---------- NAV ---------- */
+  .nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 0;
+  }
+
+  .brand{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:22px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:var(--navy);
+  }
+
+  .brand .mark{
+    width:26px; height:26px;
+    border:2.5px solid var(--navy);
+    border-radius:6px;
+    position:relative;
+    flex-shrink:0;
+  }
+  .brand .mark::after{
+    content:"";
+    position:absolute;
+    left:5px; top:8px;
+    width:12px; height:6px;
+    border-left:2.5px solid var(--teal);
+    border-bottom:2.5px solid var(--teal);
+    transform:rotate(-45deg);
+  }
+
+  .nav-links{ display:flex; gap:12px; align-items:center; }
+
+  .btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    letter-spacing:.03em;
+    padding:10px 20px;
+    border-radius:2px;
+    border:1.5px solid var(--navy);
+    cursor:pointer;
+    transition:.18s ease;
+    display:inline-block;
+  }
+  .btn-ghost{ color:var(--navy); background:transparent; }
+  .btn-ghost:hover{ background:var(--navy); color:var(--paper); }
+  .btn-solid{ background:var(--navy); color:var(--paper); }
+  .btn-solid:hover{ background:var(--teal); border-color:var(--teal); color:var(--navy); }
+  .btn-lg{ padding:14px 28px; font-size:14px; }
+
+  /* ---------- HERO ---------- */
+  .hero{ padding:64px 0 90px; }
+
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.05fr .95fr;
+    gap:56px;
+    align-items:center;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--teal);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:26px; height:1.5px;
+    background:var(--teal);
+  }
+
+  h1.headline{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(38px, 4.4vw, 58px);
+    line-height:1.06;
+    margin:0 0 24px;
+    color:var(--navy);
+  }
+  h1.headline em{
+    font-style:italic;
+    font-weight:500;
+    color:var(--teal);
+  }
+
+  .lead{
+    font-size:17px;
+    line-height:1.65;
+    color:var(--ink-soft);
+    max-width:440px;
+    margin:0 0 34px;
+  }
+
+  .hero-actions{ display:flex; gap:14px; margin-bottom:36px; }
+
+  .stat-row{
+    display:flex;
+    gap:32px;
+    padding-top:24px;
+    border-top:1px solid var(--line);
+  }
+  .stat-row div{ font-family:'IBM Plex Mono', monospace; }
+  .stat-num{ font-size:22px; color:var(--navy); font-weight:500; }
+  .stat-label{ font-size:11.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em; }
+
+  /* ---------- SIGNATURE: interactive notebook card ---------- */
+  .notebook{
+    background:var(--card);
+    border-radius:10px;
+    box-shadow:0 24px 60px -20px rgba(27,35,64,.35);
+    position:relative;
+    padding:26px 26px 22px;
+    transform:rotate(1.4deg);
+  }
+  .notebook::before{
+    content:"";
+    position:absolute;
+    top:14px; bottom:14px; left:52px;
+    width:1px;
+    background:#E3B3AE;
+    opacity:.55;
+  }
+  .notebook-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+    padding-left:36px;
+  }
+  .notebook-head .dots{ display:flex; gap:6px; }
+  .notebook-head .dots span{ width:8px; height:8px; border-radius:50%; background:var(--line); display:block; }
+  .notebook-title{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    letter-spacing:.05em;
+  }
+
+  .task-list{ list-style:none; margin:0; padding:0; }
+  .task{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:13px 8px 13px 36px;
+    border-bottom:1px dashed var(--line);
+    cursor:pointer;
+    user-select:none;
+  }
+  .task:last-child{ border-bottom:none; }
+
+  .check{
+    width:19px; height:19px;
+    border:2px solid var(--ink-soft);
+    border-radius:5px;
+    flex-shrink:0;
+    margin-top:2px;
+    position:relative;
+    transition:.15s ease;
+  }
+  .check::after{
+    content:"";
+    position:absolute;
+    left:4px; top:0px;
+    width:6px; height:10px;
+    border-right:2.5px solid var(--paper);
+    border-bottom:2.5px solid var(--paper);
+    transform:rotate(40deg);
+    opacity:0;
+    transition:.15s ease;
+  }
+  .task.done .check{ background:var(--teal); border-color:var(--teal); }
+  .task.done .check::after{ opacity:1; }
+
+  .task-body{ flex:1; }
+  .task-title{ font-size:14.5px; font-weight:500; color:var(--ink); transition:.15s ease; }
+  .task.done .task-title{ color:var(--ink-soft); text-decoration:line-through; text-decoration-color:var(--teal); }
+  .task-meta{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft); margin-top:3px; }
+
+  .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    padding:2px 7px;
+    border-radius:20px;
+    margin-right:6px;
+  }
+  .tag-high{ background:#FCE3D8; color:#B5502A; }
+  .tag-med{ background:#FDF0C7; color:#8A6A0A; }
+  .tag-low{ background:#DCEEE8; color:#1F7A5F; }
+
+  .progress-wrap{
+    padding:16px 8px 4px 36px;
+    margin-top:6px;
+  }
+  .progress-label{
+    display:flex; justify-content:space-between;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; color:var(--ink-soft);
+    margin-bottom:7px;
+  }
+  .progress-track{
+    height:7px;
+    background:var(--paper-deep);
+    border-radius:20px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--teal);
+    border-radius:20px;
+    width:33%;
+    transition:width .3s ease;
+  }
+
+  /* ---------- FEATURES ---------- */
+  .features{ padding:30px 0 100px; }
+
+  .section-head{ text-align:center; margin-bottom:52px; }
+  .section-head .eyebrow{ justify-content:center; }
+  .section-head .eyebrow::before{ display:none; }
+  .section-head h2{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(28px,3vw,36px);
+    color:var(--navy);
+    margin:0;
+  }
+
+  .card-row{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:28px;
+  }
+
+  .index-card{
+    background:var(--card);
+    border-radius:6px;
+    padding:30px 26px 28px;
+    box-shadow:0 14px 30px -18px rgba(27,35,64,.28);
+    position:relative;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .index-card:nth-child(1){ transform:rotate(-1.6deg); }
+  .index-card:nth-child(2){ transform:rotate(0.8deg); }
+  .index-card:nth-child(3){ transform:rotate(-0.6deg); }
+  .index-card:hover{
+    transform:translateY(-6px) rotate(0deg);
+    box-shadow:0 26px 44px -20px rgba(27,35,64,.4);
+  }
+
+  .index-card .pin{
+    position:absolute;
+    top:-9px; left:24px;
+    width:18px; height:18px;
+    border-radius:50%;
+    background:var(--amber);
+    box-shadow:0 3px 6px rgba(0,0,0,.25);
+  }
+
+  .index-card .num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--teal);
+    letter-spacing:.08em;
+    margin-bottom:12px;
+    display:block;
+  }
+
+  .index-card h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:20px;
+    margin:0 0 10px;
+    color:var(--navy);
+  }
+  .index-card p{
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--ink-soft);
+    margin:0;
+  }
+
+  /* ---------- CTA STRIP ---------- */
+  .cta-strip{
+    background:var(--navy);
+    color:var(--paper);
+    padding:64px 0;
+  }
+  .cta-inner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+  .cta-inner h2{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:28px;
+    margin:0;
+    max-width:440px;
+  }
+  .cta-inner h2 em{ color:var(--amber); font-style:italic; }
+  .cta-strip .btn-solid{ background:var(--amber); color:var(--navy); border-color:var(--amber); }
+  .cta-strip .btn-solid:hover{ background:var(--teal); border-color:var(--teal); }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--paper-deep);
+    padding:26px 0;
+  }
+  .footer-inner{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 860px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .card-row{ grid-template-columns:1fr; }
+    .lead{ max-width:none; }
+    .notebook{ transform:none; }
+    .index-card{ transform:none !important; }
+  }
+
+  :focus-visible{
+    outline:2.5px solid var(--teal);
+    outline-offset:2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap nav">
+  <a class="brand" href="#">
+    <span class="mark"></span>
+    Todo Manager
+  </a>
+  <div class="nav-links">
+    <a href="{% url 'login' %}" class="btn btn-ghost">Log in</a>
+    <a href="{% url 'register' %}" class="btn btn-solid">Sign up free</a>
+  </div>
+</header>
+
+<section class="hero wrap">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">Built for people who like things checked off</div>
+      <h1 class="headline">Get it out of<br>your head, <em>onto the list.</em></h1>
+      <p class="lead">
+        Capture tasks the moment they land, sort them by what actually matters
+        today, and watch your list get shorter. No clutter, no noise — just
+        the work in front of you.
+      </p>
+      <div class="hero-actions">
+        <a href="{% url 'register' %}" class="btn btn-solid btn-lg">Create your list</a>
+        <a href="{% url 'login' %}" class="btn btn-ghost btn-lg">Log in</a>
+      </div>
+      <div class="stat-row">
+        <div>
+          <div class="stat-num">12k+</div>
+          <div class="stat-label">Tasks completed daily</div>
+        </div>
+        <div>
+          <div class="stat-num">4.8/5</div>
+          <div class="stat-label">Average rating</div>
+        </div>
+        <div>
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Free to start</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notebook">
+      <div class="notebook-head">
+        <span class="notebook-title">TODAY — JUL 03</span>
+        <div class="dots"><span></span><span></span><span></span></div>
+      </div>
+      <ul class="task-list" id="taskList">
+        <li class="task done" data-task>
+          <span class="check"></span>
+          <div class="task-body">
+            <div class="task-title">Draft quarterly report outline</div>
+            <div class="task-meta"><span class="tag tag-low">Low</span>Work · finished 9:12am</div>
+          </div>
+        </li>
+        <li class="task" data-task>
+          <span class="check"></span>
+          <div class="task-body">
+            <div class="task-title">Review pull request from Sam</div>
+            <div class="task-meta"><span class="tag tag-high">High</span>Work · due 2:00pm</div>
+          </div>
+        </li>
+        <li class="task" data-task>
+          <span class="check"></span>
+          <div class="task-body">
+            <div class="task-title">Book dentist appointment</div>
+            <div class="task-meta"><span class="tag tag-med">Medium</span>Personal · due tomorrow</div>
+          </div>
+        </li>
+        <li class="task" data-task>
+          <span class="check"></span>
+          <div class="task-body">
+            <div class="task-title">Reply to the Chennai vendor email</div>
+            <div class="task-meta"><span class="tag tag-med">Medium</span>Work · due 5:00pm</div>
+          </div>
+        </li>
+      </ul>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>PROGRESS</span><span id="progressText">1 of 4 done</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features wrap">
+  <div class="section-head">
+    <div class="eyebrow">What you get</div>
+    <h2>Three habits, built right in</h2>
+  </div>
+  <div class="card-row">
+    <div class="index-card">
+      <span class="pin"></span>
+      <span class="num">CAPTURE</span>
+      <h3>Add tasks in seconds</h3>
+      <p>Title, description, priority, category, due date — fill in as much or as little as the moment allows.</p>
+    </div>
+    <div class="index-card">
+      <span class="pin"></span>
+      <span class="num">TRACK</span>
+      <h3>See where you stand</h3>
+      <p>A live progress bar and simple stats show what's done and what's still waiting, no digging required.</p>
+    </div>
+    <div class="index-card">
+      <span class="pin"></span>
+      <span class="num">FIND</span>
+      <h3>Search without scrolling</h3>
+      <p>Jump straight to any task by title, category, or priority the instant you need it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta-strip">
+  <div class="wrap cta-inner">
+    <h2>Ready to clear <em>today's</em> list?</h2>
+    <a href="{% url 'register' %}" class="btn btn-solid btn-lg">Get started — it's free</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span>© 2026 Todo Manager</span>
+    <span>Built with Django &amp; care</span>
+  </div>
+</footer>
+
+<script>
+  const tasks = document.querySelectorAll('[data-task]');
+  const fill = document.getElementById('progressFill');
+  const text = document.getElementById('progressText');
+  const total = tasks.length;
+
+  function updateProgress(){
+    const done = document.querySelectorAll('.task.done').length;
+    fill.style.width = (done/total*100) + '%';
+    text.textContent = done + ' of ' + total + ' done';
+  }
+
+  tasks.forEach(t => {
+    t.addEventListener('click', () => {
+      t.classList.toggle('done');
+      updateProgress();
+    });
+  });
+
+  updateProgress();
+</script>
+
+</body>
+</html>
